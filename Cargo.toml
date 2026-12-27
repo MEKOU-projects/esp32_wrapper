@@ -1,0 +1,48 @@
+[package]
+name = "esp32_wrapper"
+version = "0.1.0"
+authors = ["amyoshi <narinarit59@gmail.com>"]
+edition = "2021"
+resolver = "2"
+rust-version = "1.82"
+description = "Ergonomic, low-boilerplate wrapper around esp-idf-svc / esp-idf-hal for ESP32"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/MEKOU-projects/esp32_wrapper"
+keywords = ["esp32", "esp-idf", "embedded", "hal", "wrapper"]
+categories = ["embedded", "hardware-support"]
+exclude = [".cargo/", "rust-toolchain.toml", "sdkconfig.defaults", "Cargo.lock"]
+
+[profile.release]
+opt-level = "s"
+
+[profile.dev]
+debug = true # Symbols are nice, and they don't increase the size on Flash
+opt-level = "z"
+
+[features]
+default = ["wifi"]
+wifi = []
+
+[[example]]
+name = "blink"
+harness = false
+
+[[example]]
+name = "peripherals"
+harness = false
+
+[dependencies]
+anyhow = "1.0"
+log = "0.4"
+# Pin below 0.2.192 where `flock` was removed for `target_os = "espidf"` while esp-idf-sys 0.38.1 still checks it.
+libc = ">=0.2.183, <0.2.192"
+esp-idf-svc = { version = "0.53", features = ["critical-section", "embassy-time-driver", "embassy-sync"] }
+
+[build-dependencies]
+embuild = "0.33.5"
+
+[patch.crates-io]
+esp-idf-sys = { git = "https://github.com/esp-rs/esp-idf.git" }
+esp-idf-hal = { git = "https://github.com/esp-rs/esp-idf.git" }
+esp-idf-svc = { git = "https://github.com/esp-rs/esp-idf.git" }
